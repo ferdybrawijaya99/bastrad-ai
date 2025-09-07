@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Post Maker — by Leo</title>
+  <meta name="description" content="Generator postingan LinkedIn berbasis framework AIDA.">
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#12172b; --muted:#727c9f; --text:#e7eaf6; --acc:#6ea8fe; --soft:#1b2242;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; 
+      background: radial-gradient(1200px 600px at 75% -10%, #1f2855 0, rgba(31,40,85,0) 70%), var(--bg);
+      color:var(--text); line-height:1.5;
+    }
+    header{padding:32px 20px 10px; text-align:center}
+    h1{margin:0; font-size:28px; letter-spacing:.5px}
+    p.sub{margin:6px 0 0; color:var(--muted)}
+    .wrap{max-width:1000px; margin:18px auto 56px; padding:0 20px; display:grid; grid-template-columns: 1fr 1fr; gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.06); border-radius:16px; box-shadow: 0 20px 60px rgba(0,0,0,.35);}
+    .card .head{padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.06); display:flex; align-items:center; gap:10px}
+    .card .head h3{margin:0; font-size:16px; font-weight:600; letter-spacing:.2px}
+    .card .body{padding:16px}
+    label{display:block; font-size:12px; color:#a5b0d4; margin-bottom:6px}
+    input[type="text"], textarea, select{
+      width:100%; padding:12px 12px; background:var(--soft); border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; color:var(--text); outline:none; transition:.2s border-color, .2s box-shadow;
+    }
+    input::placeholder, textarea::placeholder{color:#97a0c7}
+    input:focus, textarea:focus, select:focus{border-color:var(--acc); box-shadow:0 0 0 4px rgba(110,168,254,.15)}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 14px;
+      background:linear-gradient(180deg, #377dff, #2f6fe4); border:1px solid rgba(255,255,255,.1); 
+      color:white; border-radius:12px; cursor:pointer; font-weight:600; letter-spacing:.2px;
+    }
+    .btn.secondary{background:#222a52}
+    .btn.ghost{background:transparent; border-color:rgba(255,255,255,.15)}
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    .muted{color:var(--muted); font-size:12px}
+    .out{
+      width:100%; min-height:380px; white-space:pre-wrap; line-height:1.6; letter-spacing:.2px;
+    }
+    .stats{display:flex; gap:14px; flex-wrap:wrap; color:#a5b0d4; font-size:12px}
+    .pill{padding:6px 10px; border:1px solid rgba(255,255,255,.1); border-radius:999px}
+    .footer{max-width:1000px; margin:10px auto 36px; padding:0 20px; color:#92a0d1; font-size:12px; text-align:center}
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background:#0e1430; border:1px solid rgba(255,255,255,.1); border-radius:6px; padding:2px 6px}
+    @media (max-width: 900px){ .wrap{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BASTRAD AI</h1>
+    <p class="sub">Aplikasi ini dibuat oleh FERDY BRAWIJAYA</p>
+  </header>
+  <div class="wrap">
+    <section class="card">
+      <div class="head"><h3>Brief</h3></div>
+      <div class="body">
+        <div class="row">
+          <div>
+            <label>Tujuan Postingan</label>
+            <select id="goal">
+              <option value="edukasi">Berbagi pengetahuan (edukasi)</option>
+              <option value="klien">Mencari klien/peluang</option>
+              <option value="jejaring">Membangun jaringan/otoritas</option>
+              <option value="pengumuman">Mengumumkan pencapaian/produk</option>
+            </select>
+          </div>
+          <div>
+            <label>Nuansa (Tone)</label>
+            <select id="tone">
+              <option value="edukatif">Edukasi</option>
+              <option value="inspiratif">Inspiratif</option>
+              <option value="personal">Personal</option>
+              <option value="tegas">Provokatif tapi sopan</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label>Topik/Ide Utama</label>
+            <input id="topic" type="text" placeholder="Contoh: Strategi membangun personal branding B2B"/>
+          </div>
+          <div>
+            <label>Audiens Utama</label>
+            <input id="aud" type="text" placeholder="Contoh: Founder SaaS, B2B marketer, recruiter"/>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Poin Kunci (opsional)</label>
+          <textarea id="bullets" rows="4" placeholder="- Masalah yang sering terjadi
+- Kerangka solusi 3 langkah
+- Hasil/impact yang bisa dicapai"></textarea>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" id="gen">🎯 Generate Post</button>
+          <button class="btn secondary" id="shorten">🔎 Ringkas (≤1000 karakter)</button>
+          <button class="btn ghost" id="copy">📋 Copy</button>
+          <span class="muted">Tip: Tekan <span class="kbd">Ctrl/Cmd + Enter</span> untuk generate.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head"><h3>Output</h3></div>
+      <div class="body">
+        <textarea id="out" class="out" placeholder="Draf akan muncul di sini..." readonly></textarea>
+        <div class="stats" style="margin-top:10px">
+          <div class="pill">Panjang: <span id="len">0</span> karakter</div>
+          <div class="pill">Hashtag: <span id="hcount">0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <div class="head"><h3>Saran Visual & Hashtag</h3></div>
+      <div class="body">
+        <div id="visual" class="muted">—</div>
+        <div id="hashtags" style="margin-top:10px; font-weight:600">—</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    Dibuat oleh “Leo”. Buka file ini langsung atau host di Netlify/Vercel/GitHub Pages. Simpan sebagai <span class="kbd">index.html</span>.
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const MAX = 1500, MIN = 500;
+
+    function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    function buildHook(topic, tone){
+      const hooks = [
+        `Berhenti sejenak. Mari bedah ${topic} tanpa jargon.`,
+        `${topic}: sederhana di slide, rumit di lapangan. Inilah cara mengeksekusinya.`,
+        `Tidak perlu viral untuk berdampak. Yang Anda butuhkan: ${topic} yang konsisten.`,
+        `Tiga bulan ke depan, ${topic} bisa jadi pendorong pipeline Anda—jika dieksekusi begini.`,
+        `${topic} bukan soal algoritma, melainkan arsitektur pesan yang jelas.`
+      ];
+      return pick(hooks);
+    }
+
+    function buildBody(goal, topic, aud, tone, bulletsText){
+      const bullets = bulletsText.split(/\n/).map(s=>s.replace(/^\-\s?/, '').trim()).filter(Boolean);
+      const values = [
+        `• Kerangka 3-L: Learn → Layer → Leverage.\n  - Learn: observasi bahasa masalah audiens.\n  - Layer: susun narasi dari masalah → solusi → bukti.\n  - Leverage: ubah jadi format karusel, post singkat, dan video pendek.`,
+        `• Hindari 3 jebakan: terlalu umum, terlalu promosi, tanpa CTA.\n• Fokuskan 1 pesan/1 post. Ukur: dwell time, komentar bermakna, DM masuk.`,
+        `• Template eksekusi mingguan:\n  Senin: insight/data\n  Rabu: studi kasus singkat\n  Jumat: opini personal + pertanyaan terbuka.`
+      ];
+      const benefit = `Hasilnya: pesan lebih mudah dipahami, kredibilitas naik, dan peluang ${goal==='klien'?'lead masuk':'jejaring berkualitas'} meningkat.`;
+      const toneLine = tone==='inspiratif' ? `Yang konsisten menang dari yang sempurna.` :
+                        tone==='tegas' ? `Tidak ada growth tanpa fokus.` :
+                        tone==='personal' ? `Ini formula yang saya pakai bersama klien.` :
+                        `Sederhana, bisa ditiru hari ini.`;
+
+      let extra = bullets.length ? `\n• Poin Anda:\n  - ${bullets.join('\n  - ')}` : '';
+      return `${values[0]}\n${values[1]}\n${values[2]}${extra}\n${benefit}\n${toneLine}`;
+    }
+
+    function buildCTA(goal){
+      const ctas = {
+        edukasi: `Apa tantangan terbesar Anda soal ini? Tulis di kolom komentar—saya akan bantu bedah satu per satu.`,
+        klien: `Butuh sparring untuk merancang playbook konten Anda? Komentari "PLAYBOOK" atau kirim DM.`,
+        jejaring: `Jika ini membantu, mari terhubung. Tinggalkan insight Anda di komentar.`,
+        pengumuman: `Ingin mencoba alatnya? Tulis "COBA" di komentar dan saya kirimkan tautannya.`
+      };
+      return ctas[goal] || ctas['edukasi'];
+    }
+
+    function suggestVisual(goal){
+      const opts = {
+        edukasi: "Infografis 1 slide: kerangka 3-L + alur masalah→solusi→bukti.",
+        klien: "Mockup sederhana hasil before→after dari implementasi konten.",
+        jejaring: "Foto profesional (half-body) + kutipan pendek dari post.",
+        pengumuman: "Tangkapan layar (clean) fitur utama alat/produk."
+      };
+      return opts[goal];
+    }
+
+    function makeHashtags(topic, goal){
+      const base = ['#LinkedInTips','#PersonalBranding','#ContentStrategy','#B2BMarketing','#DigitalMarketing'];
+      const topicSlug = topic.split(' ').slice(0,3).map(w=>w.replace(/[^a-z0-9]/gi,'')).filter(Boolean);
+      const niche = topicSlug.length ? ['#'+topicSlug.join('')] : [];
+      const goalTag = goal==='klien' ? ['#LeadGen'] : goal==='jejaring' ? ['#Networking'] : goal==='pengumuman' ? ['#ProductLaunch'] : ['#EduThread'];
+      const all = [...new Set([...niche, ...goalTag, ...base])];
+      return all.slice(0,5);
+    }
+
+    function assemble(goal, topic, aud, tone, bullets){
+      const hook = buildHook(topic, tone);
+      const body = buildBody(goal, topic, aud, tone, bullets);
+      const cta = buildCTA(goal);
+      const hashtags = makeHashtags(topic, goal).join(' ');
+      const visual = suggestVisual(goal);
+
+      const post = `[Draf Postingan LinkedIn]\n\n${hook}\n\n${body}\n\n${cta}\n\n[Rekomendasi Hashtag]\n${hashtags}\n`;
+      return { post, hashtags, visual };
+    }
+
+    function trimToLimit(text, limit){
+      if(text.length <= limit) return text;
+      // Keep structure; trim middle body slightly
+      let parts = text.split('\n\n');
+      for(let i=0;i<parts.length;i++){
+        if(parts[i].length>200){
+          parts[i]=parts[i].slice(0, Math.max(180, Math.floor(parts[i].length*0.75))) + '…';
+        }
+        text = parts.join('\n\n');
+        if(text.length<=limit) break;
+      }
+      return text.slice(0, limit-1)+'…';
+    }
+
+    function updateCounts(){
+      $('len').textContent = $('out').value.length;
+      const tags = ($('hashtags').textContent||'').trim().split(/\s+/).filter(Boolean);
+      $('hcount').textContent = tags.length;
+    }
+
+    function generate(){
+      const goal = $('goal').value;
+      const topic = $('topic').value.trim() || 'Strategi konten LinkedIn yang menghasilkan';
+      const aud = $('aud').value.trim() || 'pemilik bisnis dan profesional B2B';
+      const tone = $('tone').value;
+      const bullets = $('bullets').value;
+      const { post, hashtags, visual } = assemble(goal, topic, aud, tone, bullets);
+      $('out').value = post;
+      $('visual').textContent = 'Saran Visual: ' + visual;
+      $('hashtags').textContent = hashtags;
+      updateCounts();
+    }
+
+    $('gen').addEventListener('click', generate);
+    $('shorten').addEventListener('click', ()=>{
+      if(!$('out').value) generate();
+      $('out').value = trimToLimit($('out').value, 1000);
+      updateCounts();
+    });
+    $('copy').addEventListener('click', async ()=>{
+      const t = $('out').value;
+      try{ await navigator.clipboard.writeText(t); $('copy').textContent='✅ Tersalin'; setTimeout(()=>$('copy').textContent='📋 Copy', 1200);}catch(e){ alert('Gagal menyalin. Pilih semua dan salin manual.'); }
+    });
+    document.addEventListener('keydown', (e)=>{
+      if((e.metaKey||e.ctrlKey) && e.key==='Enter'){ generate(); }
+    });
+
+    // initial
+    generate();
+  </script>
+</body>
+</html>
